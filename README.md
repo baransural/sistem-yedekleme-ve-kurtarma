@@ -1,52 +1,201 @@
-# Sistem Kurtarma ve Yedekleme Betiği
+# 🛡️ Sistem Kurtarma ve Yedekleme Uygulaması
 
-Linux üzerinde dosya/klasör yedekleyen, yedekten geri yükleyen ve
-Cron ile otomatik yedekleme yapabilen İşletim Sistemleri projesi.
+Linux sistemlerinde dosya ve klasörlerin güvenli şekilde yedeklenmesini, yedeklerin bütünlüğünün kontrol edilmesini ve gerektiğinde geri yüklenmesini sağlayan Python ve Bash tabanlı bir uygulama.
 
-## Dosyalar
+Proje; terminal menüsü, web arayüzü ve otomatik yedekleme desteği sunar.
 
-| Dosya | Görevi |
-|-------|--------|
-| `backup.sh` | Bash ile yedekleme (tar.gz + SHA-256) |
-| `backup.py` | Python ile yedekleme (os, shutil, hashlib) |
-| `restore.py` | Yedekleri listeler, SHA-256 doğrular, onayla geri yükler |
-| `menu.py` | Terminal menüsü (ana program) |
-| `config.py` | Ortak yollar ve zaman biçimleri |
-| `test/test_backup.py` | 9 otomatik test (unittest) |
-| `logs/backup.log` | Tüm işlemlerin kaydı |
-| `backups/` | Alınan yedekler ve `.sha256` dosyaları |
+## ✨ Özellikler
 
-## Kullanım
+- **Dosya ve klasör yedekleme:** Dosya ve klasörleri `.tar.gz` formatında arşivleme.
+- **SHA-256 doğrulama:** Yedek dosyalarının bütünlüğünü kontrol etme.
+- **Geri yükleme:** Alınan yedekleri istenilen hedef klasöre çıkarma.
+- **Web arayüzü:** Yedekleri görüntüleme, yeni yedek oluşturma ve geri yükleme.
+- **REST API:** FastAPI ile uygulama işlevlerine erişim.
+- **Otomatik yedekleme:** Cron ile zamanlanmış yedekleme.
+- **Log sistemi:** İşlem geçmişini ve hata kayıtlarını tutma.
+- **Sistem profili yedekleme:** Seçili kullanıcı ayarlarını, crontab ve sistem bilgilerini yedekleme.
+- **Otomatik testler:** Python unittest ile temel işlevleri test etme.
 
-Menü: `python3 menu.py`
+## 🧰 Kullanılan Teknolojiler
 
-Bash ile yedek: `./backup.sh ~/klasor1 ~/klasor2`
+| Teknoloji | Kullanım |
+|---|---|
+| Python | Yedekleme ve geri yükleme işlemleri |
+| Bash | Komut satırı yedekleme betiği |
+| FastAPI | REST API |
+| Uvicorn | API sunucusu |
+| HTML / CSS / JavaScript | Web arayüzü |
+| SHA-256 | Dosya bütünlüğü kontrolü |
+| Cron | Otomatik görev zamanlama |
+| unittest | Otomatik testler |
+| Linux | Çalışma ortamı |
 
-Python ile yedek: `python3 backup.py ~/klasor1 ~/klasor2`
+## 📁 Proje Yapısı
 
-Geri yükleme (menülü): `python3 restore.py`
+```text
+backup-project/
+│
+├── api.py                 # FastAPI uygulaması
+├── backup.py              # Python yedekleme modülü
+├── backup.sh              # Bash yedekleme betiği
+├── restore.py             # Geri yükleme modülü
+├── sistem.py              # Sistem profili yedekleme
+├── config.py              # Ortak yapılandırmalar
+├── menu.py                # Terminal menüsü
+│
+├── static/
+│   └── index.html         # Web arayüzü
+│
+├── test/
+│   └── test_backup.py    # Otomatik testler
+│
+├── backups/               # Oluşturulan yedekler
+├── logs/                  # İşlem kayıtları
+└── restores/              # Geri yüklenen dosyalar
+```
 
-Geri yükleme (doğrudan): `python3 restore.py <yedek_adı> <hedef_klasör>`
+## ⚙️ Kurulum
 
-Testler: `python3 test/test_backup.py`
+### 1. Depoyu klonlayın
 
-## Otomatik yedekleme (Cron)
+```bash
+git clone https://github.com/baransural/sistem-yedekleme-ve-kurtarma.git
+cd sistem-yedekleme-ve-kurtarma
+```
 
-`crontab -l` ile görülen zamanlamalar:
+### 2. Python sanal ortamını oluşturun
 
-    0 2 * * *  -> her gün 02:00
-    0 3 * * 0  -> her Pazar 03:00
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-Cron çıktıları `logs/cron.log`, işlem kayıtları `logs/backup.log` içine yazılır.
-Bilgisayar o saatte kapalıysa görev çalışmaz.
+### 3. Gerekli paketleri yükleyin
 
-## Log seviyeleri
+```bash
+pip install fastapi uvicorn
+```
 
-`SUCCESS`, `ERROR`, `RESTORE`, `CANCELLED`
+### 4. Test klasörünü oluşturun
 
-## Güvenlik
+Web arayüzündeki örnek yedekleme işlemi için:
 
-- Orijinal dosyalar yalnızca okunur, silinmez.
-- Geri yüklemede üzerine yazılacak dosyalar için onay istenir.
-- Yedek bozuksa (SHA-256 uyuşmazsa) geri yükleme reddedilir.
-- Arşiv içindeki yolların hedef klasör dışına çıkması engellenir.
+```bash
+mkdir -p ~/test_data/belgeler
+```
+
+İçine örnek dosyalar ekleyebilirsiniz.
+
+## 🚀 Kullanım
+
+### Web arayüzünü başlatma
+
+Proje klasöründe sanal ortam aktifken:
+
+```bash
+uvicorn api:app --reload
+```
+
+Tarayıcıdan aşağıdaki adresi açın:
+
+```text
+http://127.0.0.1:8000
+```
+
+API dokümantasyonu:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### Terminal menüsü
+
+```bash
+python3 menu.py
+```
+
+### Python ile yedekleme
+
+```bash
+python3 backup.py ~/Belgeler
+```
+
+Birden fazla klasör de yedeklenebilir:
+
+```bash
+python3 backup.py ~/Belgeler ~/Masaustu
+```
+
+### Bash ile yedekleme
+
+```bash
+./backup.sh ~/Belgeler
+```
+
+### Geri yükleme
+
+Etkileşimli menü:
+
+```bash
+python3 restore.py
+```
+
+Doğrudan geri yükleme:
+
+```bash
+python3 restore.py YEDEK_ADI.tar.gz ~/geri_yuklenen
+```
+
+## 🔄 Otomatik Yedekleme (Cron)
+
+Linux Cron servisi kullanılarak belirli zamanlarda otomatik yedekleme yapılabilir.
+
+Örnek olarak her gün saat 02.00'de yedekleme:
+
+```cron
+0 2 * * * /PROJE/YOLU/backup.sh /YEDEK/KAYNAK/YOLU
+```
+
+Cron görevlerini düzenlemek için:
+
+```bash
+crontab -e
+```
+
+Mevcut görevleri görüntülemek için:
+
+```bash
+crontab -l
+```
+
+Yukarıdaki zamanlama örnektir. Kendi sisteminizde proje ve kaynak klasör yollarını düzenlemeniz gerekir.
+
+## 🔐 Güvenlik
+
+- Yedekleme sırasında orijinal dosyalar silinmez.
+- Yedekler SHA-256 algoritmasıyla doğrulanır.
+- Bütünlük kontrolünden geçemeyen yedekler geri yüklenmez.
+- Arşiv içindeki güvensiz dosya yolları kontrol edilir.
+- Geri yükleme sırasında mevcut dosyaların üzerine yazılması için onay istenir.
+
+## 🧪 Testler
+
+Otomatik testleri çalıştırmak için:
+
+```bash
+python3 -m unittest discover -s test -v
+```
+
+Proje geliştirme sürecinde 9 otomatik test başarıyla tamamlanmıştır.
+
+## 👨‍💻 Geliştirici
+
+**Baran Sural**
+
+GitHub: [@baransural](https://github.com/baransural)
+
+Proje: [Sistem Kurtarma ve Yedekleme](https://github.com/baransural/sistem-yedekleme-ve-kurtarma)
+
+---
+
+Bu proje, Linux işletim sistemlerinde yedekleme, dosya bütünlüğü ve sistem kurtarma konularını uygulamalı olarak geliştirmek amacıyla hazırlanmıştır.
