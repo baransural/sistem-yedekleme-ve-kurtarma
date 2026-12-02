@@ -1,0 +1,563 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backup System | Yönetim Paneli</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #0b1120;
+            color: #e5e7eb;
+            min-height: 100vh;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        aside {
+            width: 245px;
+            background: #111827;
+            border-right: 1px solid #263247;
+            padding: 28px 18px;
+        }
+
+        .logo {
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 42px;
+            color: #60a5fa;
+        }
+
+        .logo span {
+            color: white;
+        }
+
+        .menu-title {
+            color: #64748b;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            margin: 25px 10px 12px;
+        }
+
+        .nav-item {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            border: 0;
+            border-radius: 8px;
+            color: #94a3b8;
+            background: transparent;
+            text-align: left;
+            font-size: 14px;
+            margin-bottom: 7px;
+            cursor: pointer;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #1e3a5f;
+            color: #60a5fa;
+        }
+
+        main {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        header h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .muted {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .status {
+            background: #12352c;
+            color: #4ade80;
+            border: 1px solid #166344;
+            padding: 9px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card, .panel {
+            background: #111c2e;
+            border: 1px solid #263247;
+            border-radius: 13px;
+            padding: 23px;
+        }
+
+        .card p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .card h2 {
+            font-size: 30px;
+        }
+
+        .blue { color: #60a5fa; }
+        .green { color: #4ade80; }
+        .purple { color: #c084fc; }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .panel h3 {
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .actions {
+            display: grid;
+            gap: 12px;
+        }
+
+        button.action {
+            border: 0;
+            padding: 14px;
+            border-radius: 8px;
+            background: #1d4ed8;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        button.action:hover {
+            background: #2563eb;
+        }
+
+        button.secondary {
+            background: #263247;
+        }
+
+        button.secondary:hover {
+            background: #334155;
+        }
+
+        .info-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 13px 0;
+            border-bottom: 1px solid #263247;
+            font-size: 13px;
+        }
+
+        .info-line:last-child {
+            border: 0;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 450px;
+        }
+
+        th {
+            color: #94a3b8;
+            text-align: left;
+            font-weight: normal;
+        }
+
+        th, td {
+            padding: 15px 10px;
+            border-bottom: 1px solid #263247;
+        }
+
+        td:first-child {
+            color: #e2e8f0;
+        }
+
+        .tag {
+            color: #4ade80;
+            background: #12352c;
+            padding: 5px 9px;
+            border-radius: 15px;
+            font-size: 11px;
+        }
+
+        #message {
+            display: none;
+            padding: 13px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background: #1e3a5f;
+            color: #bfdbfe;
+            font-size: 13px;
+        }
+
+        #message.error {
+            background: #451a1a;
+            color: #fecaca;
+        }
+
+        @media(max-width: 900px) {
+            .cards {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .section-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .layout {
+                display: block;
+            }
+
+            aside {
+                width: 100%;
+                padding: 15px;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .menu-title {
+                display: none;
+            }
+
+            .nav-item {
+                display: inline-block;
+                width: auto;
+                margin: 3px;
+            }
+
+            main {
+                padding: 20px 14px;
+            }
+
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside>
+        <div class="logo">◈ BACKUP <span>SYSTEM</span></div>
+
+        <div class="menu-title">ANA MENÜ</div>
+        <button class="nav-item active" onclick="bolum('overview')">▦ Genel Bakış</button>
+        <button class="nav-item" onclick="bolum('backups')">▤ Yedeklerim</button>
+        <button class="nav-item" onclick="bolum('history')">◷ İşlem Geçmişi</button>
+
+        <div class="menu-title">SİSTEM</div>
+        <button class="nav-item" onclick="durumYenile()">↻ Sistemi Yenile</button>
+    </aside>
+
+    <main>
+        <header>
+            <div>
+                <h1>Kontrol Paneli</h1>
+                <p class="muted">Sistem kurtarma ve yedekleme yönetimi</p>
+            </div>
+            <div class="status">● Sistem Aktif</div>
+        </header>
+
+        <div id="message"></div>
+
+        <section id="overview">
+            <div class="cards">
+                <div class="card">
+                    <p>Toplam Yedek</p>
+                    <h2 class="blue" id="totalBackups">-</h2>
+                </div>
+
+                <div class="card">
+                    <p>Son Yedekleme</p>
+                    <h2 class="green" style="font-size:19px" id="lastBackup">-</h2>
+                </div>
+
+                <div class="card">
+                    <p>API Durumu</p>
+                    <h2 class="purple" style="font-size:21px" id="apiStatus">Kontrol ediliyor</h2>
+                </div>
+            </div>
+
+            <div class="section-grid">
+                <div class="panel">
+                    <h3>Hızlı İşlemler</h3>
+                    <div class="actions">
+                        <button class="action" onclick="yedekOlustur()">
+                            ＋ Yeni Dosya Yedeği Oluştur
+                        </button>
+
+                        <button class="action secondary" onclick="sistemYedegi()">
+                            ◈ Sistem Profili Yedekle
+                        </button>
+
+                        <button class="action secondary" onclick="yedekleriGetir()">
+                            ↻ Yedek Listesini Güncelle
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Sistem Bilgileri</h3>
+                    <div class="info-line">
+                        <span>Yedekleme yöntemi</span>
+                        <span> TAR.GZ </span>
+                    </div>
+                    <div class="info-line">
+                        <span>Doğrulama</span>
+                        <span> SHA-256 </span>
+                    </div>
+                    <div class="info-line">
+                        <span>API</span>
+                        <span class="green">FastAPI</span>
+                    </div>
+                    <div class="info-line">
+                        <span>Otomasyon</span>
+                        <span>Cron</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" id="backups">
+            <h3>Oluşturulan Yedekler</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dosya Adı</th>
+                            <th>Durum</th>
+                             <th>İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="backupTable">
+                        <tr><td colspan="2">Yükleniyor...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel" id="history" style="margin-top:22px">
+            <h3>Son İşlemler</h3>
+            <div id="logList" class="muted">İşlem kayıtları yükleniyor...</div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+    const API = "";
+
+    function mesajGoster(metin, hata = false) {
+        const alan = document.getElementById("message");
+        alan.textContent = metin;
+        alan.className = hata ? "error" : "";
+        alan.style.display = "block";
+    }
+
+    async function apiIstek(url, options = {}) {
+        const cevap = await fetch(API + url, options);
+        if (!cevap.ok) {
+            throw new Error("Sunucu hatası: " + cevap.status);
+        }
+        return cevap.json();
+    }
+
+    async function durumYenile() {
+        try {
+            const durum = await apiIstek("/api/status");
+            document.getElementById("apiStatus").textContent = durum.durum;
+            await yedekleriGetir();
+            await loglariGetir();
+            mesajGoster("Sistem bilgileri güncellendi.");
+        } catch (hata) {
+            document.getElementById("apiStatus").textContent = "Bağlantı yok";
+            mesajGoster(hata.message, true);
+        }
+    }
+
+    async function yedekleriGetir() {
+        try {
+            const veri = await apiIstek("/api/backups");
+            const yedekler = veri.yedekler || [];
+
+            document.getElementById("totalBackups").textContent = yedekler.length;
+            document.getElementById("lastBackup").textContent =
+                yedekler.length ? yedekler[yedekler.length - 1] : "Henüz yok";
+
+            const tablo = document.getElementById("backupTable");
+            tablo.innerHTML = "";
+
+            if (!yedekler.length) {
+                tablo.innerHTML = '<tr><td colspan="2">Henüz yedek bulunmuyor.</td></tr>';
+                return;
+            }
+
+            [...yedekler].reverse().forEach(ad => {
+    const satir = document.createElement("tr");
+    const dosya = document.createElement("td");
+    const durum = document.createElement("td");
+    const islem = document.createElement("td");
+
+    dosya.textContent = ad;
+    durum.innerHTML = '<span class="tag">Mevcut</span>';
+
+    const buton = document.createElement("button");
+    buton.textContent = "Geri Yükle";
+    buton.className = "action";
+    buton.style.padding = "8px 12px";
+    buton.style.fontSize = "12px";
+
+    buton.addEventListener("click", () => geriYukle(ad));
+
+    islem.appendChild(buton);
+    satir.append(dosya, durum, islem);
+    tablo.appendChild(satir);
+});
+        } catch (hata) {
+            mesajGoster(hata.message, true);
+        }
+    }
+
+    async function yedekOlustur() {
+        if (!confirm("Belgeler klasörü için yeni yedek oluşturulsun mu?")) return;
+
+        try {
+            mesajGoster("Yedekleme işlemi başlatılıyor...");
+            const sonuc = await apiIstek("/api/backup", { method: "POST" });
+            mesajGoster(sonuc.mesaj, !sonuc.basarili);
+            await yedekleriGetir();
+        } catch (hata) {
+            mesajGoster(hata.message, true);
+        }
+    }
+
+    async function sistemYedegi() {
+        if (!confirm("Sistem profili yedeklensin mi?")) return;
+
+        try {
+            mesajGoster("Sistem profili yedekleniyor...");
+            const sonuc = await apiIstek("/api/system-backup", { method: "POST" });
+            mesajGoster(sonuc.mesaj, !sonuc.basarili);
+            await yedekleriGetir();
+        } catch (hata) {
+            mesajGoster(hata.message, true);
+        }
+    }
+
+    async function loglariGetir() {
+        try {
+            const veri = await apiIstek("/api/logs");
+            const alan = document.getElementById("logList");
+            alan.replaceChildren();
+
+            if (!veri.loglar.length) {
+                alan.textContent = "Henüz işlem kaydı bulunmuyor.";
+                return;
+            }
+
+            veri.loglar.slice().reverse().forEach(kayit => {
+                const satir = document.createElement("p");
+                satir.textContent = kayit;
+                satir.style.padding = "9px 0";
+                satir.style.borderBottom = "1px solid #263247";
+                alan.appendChild(satir);
+            });
+        } catch (hata) {
+            document.getElementById("logList").textContent = hata.message;
+        }
+    }
+
+    function bolum(id) {
+        const hedef = document.getElementById(id);
+        if (hedef) {
+            hedef.scrollIntoView({ behavior: "smooth" });
+        }
+    }
+
+    durumYenile();
+    async function geriYukle(arsivAdi) {
+    const onay = confirm(
+        arsivAdi + " yedeği geri yüklensin mi?\n\n" +
+        "Dosyalar restores klasörüne çıkarılacak."
+    );
+
+    if (!onay) return;
+
+    try {
+        mesajGoster("Yedek doğrulanıyor ve geri yükleniyor...");
+
+        const sonuc = await apiIstek("/api/restore", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                arsiv_adi: arsivAdi
+            })
+        });
+
+        mesajGoster(
+            sonuc.basarili
+                ? sonuc.mesaj + " Hedef: " + sonuc.hedef
+                : sonuc.mesaj,
+            !sonuc.basarili
+        );
+
+        await loglariGetir();
+
+    } catch (hata) {
+        mesajGoster(hata.message, true);
+    }
+}
+</script>
+</body>
+</html>
