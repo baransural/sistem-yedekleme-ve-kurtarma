@@ -40,17 +40,18 @@ def yedekleri_getir():
 @app.post("/api/backup")
 def yedek_olustur():
     if not DEFAULT_SOURCE.exists():
-        return {
-            "basarili": False,
-            "mesaj": f"Kaynak klasör bulunamadı: {DEFAULT_SOURCE}"
-        }
+        return {"basarili": False, "mesaj": f"Kaynak klasör bulunamadı: {DEFAULT_SOURCE}"}
+    basarili, mesaj = backup.yedek_al(str(DEFAULT_SOURCE))
+    return {"basarili": basarili, "mesaj": mesaj}
 
-    sonuc = backup.yedek_al(str(DEFAULT_SOURCE))
 
-    return {
-        "basarili": bool(sonuc),
-        "mesaj": "Yedekleme işlemi tamamlandı." if sonuc else "Yedekleme başarısız."
-    }
+@app.post("/api/system-backup")
+def sistem_yedegi_olustur():
+    try:
+        basarili, mesaj = sistem.sistem_yedekle()
+        return {"basarili": basarili, "mesaj": mesaj}
+    except Exception as hata:
+        return {"basarili": False, "mesaj": str(hata)}
 
 
 @app.post("/api/system-backup")
