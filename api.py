@@ -57,13 +57,11 @@ def sistem_yedegi_olustur():
 @app.post("/api/system-backup")
 def sistem_yedegi_olustur():
     try:
-        sonuc = sistem.sistem_yedekle()
-        return {
-            "basarili": bool(sonuc),
-            "mesaj": "Sistem profili yedeklendi." if sonuc else "Sistem yedeklemesi başarısız."
-        }
+        sonuc= sistem.sistem_yedekle()
+        return {"basarili": bool(sonuc), "mesaj": "Sistem profili yedeklendi." if sonuc else "Sistem yedeklemesi başarısız."}
     except Exception as hata:
         return {"basarili": False, "mesaj": str(hata)}
+
 
 
 @app.get("/api/logs")
